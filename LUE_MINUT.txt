@@ -1,0 +1,39 @@
+KUVIEN WEBP-PIENENNYS – KÄYTTÖOHJE
+====================================
+
+ENSIMMÄINEN KÄYTTÖKERTA
+
+1. Pura ZIP-paketti haluamaasi paikkaan.
+2. Jos koneellasi ei ole Pythonia, lataa Python 3 osoitteesta:
+   https://www.python.org/downloads/windows/
+   Valitse asennuksessa "Add python.exe to PATH".
+3. Kaksoisnapsauta ASENNA.bat-tiedostoa.
+4. Kun asennus on valmis, käynnistä työkalu KAYNNISTA.bat-tiedostosta.
+
+Asennus tarvitsee internet-yhteyden vain tarvittavien ilmaisten
+kuvankäsittelykirjastojen lataamiseen. Varsinainen kuvien muuntaminen toimii
+sen jälkeen paikallisesti ilman internet-yhteyttä. Kuvia ei lähetetä mihinkään.
+
+KÄYTTÖ
+
+1. Valitse yksittäisiä kuvia tai kokonainen kansio.
+2. Aseta tavoitekoko kilotavuina, esimerkiksi 200 kt.
+3. Tarkista tallennuskansio. Oletuksena luodaan WebP_pienennetty-kansio.
+4. Paina "Muunna WebP-kuviksi".
+
+Työkalu hakee automaattisesti parhaan mahdollisen kuvanlaadun, joka alittaa
+tavoitekoon. Jos laadun säätäminen ei riitä, myös kuvan pikselimittoja
+pienennetään asteittain. Alkuperäisiä kuvia ei muuteta tai poisteta.
+
+TUETUT MUODOT
+
+JPG/JPEG, PNG, BMP, TIFF, WebP, HEIC/HEIF ja AVIF.
+
+HUOMIOITAVAA
+
+- Animoidusta kuvasta muunnetaan ensimmäinen ruutu.
+- Läpinäkyvä PNG säilyttää läpinäkyvyyden WebP-kuvassa.
+- Kuvan metatietoja, kuten sijaintitietoja, ei kopioida lopputiedostoon.
+- Tavoitekoko on yläraja. Pienen tai yksinkertaisen kuvan lopullinen koko voi
+  olla selvästi asetettua arvoa pienempi.
+
