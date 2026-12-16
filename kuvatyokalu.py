@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import ctypes
 import io
 import os
 import queue
@@ -126,6 +127,12 @@ class WebPApp(tk.Tk):
     def __init__(self) -> None:
         super().__init__()
         self.title(APP_NAME)
+        icon_path = Path(__file__).resolve().with_name("icon.ico")
+        if os.name == "nt" and icon_path.is_file():
+            try:
+                self.iconbitmap(default=str(icon_path))
+            except tk.TclError:
+                pass  # An unavailable icon must not prevent startup.
         self.geometry("940x680")
         self.minsize(780, 570)
         self.configure(bg="#111827")
@@ -383,5 +390,10 @@ class WebPApp(tk.Tk):
 
 
 if __name__ == "__main__":
+    if os.name == "nt":
+        try:
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Kuvatyokalu.WebP")
+        except (AttributeError, OSError):
+            pass
     WebPApp().mainloop()
 

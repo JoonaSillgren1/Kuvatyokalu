@@ -19,6 +19,19 @@ Erillistä asennusta, Pythonia tai GitHub-tunnusta ei tarvita.
 Kuvien käsittely tapahtuu omalla tietokoneellasi ilman internetyhteyttä.
 Työkalu ei lähetä kuviasi verkkoon.
 
+PIKAKUVAKKEET
+
+Voit halutessasi luoda työpöydälle pikakuvakkeen napsauttamalla
+purettua Kuvatyokalu.exe-tiedostoa hiiren oikealla painikkeella ja
+valitsemalla "Näytä lisää vaihtoehtoja" (tarvittaessa), sitten
+"Lähetä kohteeseen" > "Työpöytä (luo pikakuvake)".
+
+Tehtäväpalkkiin kiinnittäminen: käynnistä ohjelma, napsauta sen
+tehtäväpalkin kuvaketta hiiren oikealla painikkeella ja valitse
+"Kiinnitä tehtäväpalkkiin", jos valinta on käytettävissä.
+
+Säilytä EXE-tiedosto samassa kansiossa, jotta pikakuvakkeet toimivat.
+
 2. KUVIEN PIENENTÄMINEN
 
 1) Paina "Valitse kuvat", jos haluat valita yksittäisiä kuvatiedostoja,

@@ -30,16 +30,21 @@ jobs:
 
       - name: Build Windows application
         run: |
-          python -m PyInstaller --clean --noconfirm --onefile --windowed --collect-all pillow_heif --name Kuvatyokalu kuvatyokalu.py
+          python -m PyInstaller --clean --noconfirm --onefile --windowed --collect-all pillow_heif --icon icon.ico --add-data "icon.ico:." --name Kuvatyokalu kuvatyokalu.py
+          Copy-Item LUE_MINUT.txt dist/LUE_MINUT.txt
 
       - name: Upload EXE
         uses: actions/upload-artifact@v4
         with:
           name: Kuvatyokalu-Windows
-          path: dist/Kuvatyokalu.exe
+          path: |
+            dist/Kuvatyokalu.exe
+            dist/LUE_MINUT.txt
 
       - name: Publish release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/Kuvatyokalu.exe
+          files: |
+            dist/Kuvatyokalu.exe
+            dist/LUE_MINUT.txt
