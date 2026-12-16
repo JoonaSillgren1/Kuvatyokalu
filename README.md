@@ -4,7 +4,7 @@
 
 Helppokäyttöinen Windows-sovellus kuvien tiedostokoon pienentämiseen ja WebP-muotoon muuntamiseen. Sopii esimerkiksi verkkosivujen kuvien optimointiin.
 
-## [⬇ Lataa uusin versio Windowsille](https://github.com/JoonaSillgren1/Kuvatyokalu/releases/latest)
+## [Lataa uusin versio Windowsille](https://github.com/JoonaSillgren1/Kuvatyokalu/releases/latest)
 
 Avaa julkaisun **Assets**-osio ja lataa **Kuvatyokalu-Windows.zip**. Jos ZIP-pakettia ei ole tarjolla, lataa erikseen **Kuvatyokalu.exe** ja **LUE_MINUT.txt**. GitHubin automaattinen Source code -paketti ei ole käyttövalmis Windows-sovellus.
 
