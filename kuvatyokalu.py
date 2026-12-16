@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
+from tkinter import font as tkfont
 
 from PIL import Image, ImageOps
 
@@ -133,8 +134,7 @@ class WebPApp(tk.Tk):
                 self.iconbitmap(default=str(icon_path))
             except tk.TclError:
                 pass  # An unavailable icon must not prevent startup.
-        self.geometry("940x680")
-        self.minsize(780, 570)
+        self.withdraw()  # Measure the layout before showing the window.
         self.configure(bg="#111827")
 
         self.files: list[Path] = []
@@ -166,23 +166,60 @@ class WebPApp(tk.Tk):
         style.configure("TButton", font=("Segoe UI Semibold", 10), padding=(14, 9))
         style.configure("Accent.TButton", background="#f59e0b", foreground="#111827")
         style.map("Accent.TButton", background=[("active", "#fbbf24"), ("disabled", "#4b5563")])
-        style.configure("Treeview", rowheight=29, font=("Segoe UI", 9), background="#f9fafb", fieldbackground="#f9fafb")
+        style.configure("Treeview", rowheight=max(29, tkfont.Font(self, font=("Segoe UI", 9)).metrics("linespace") + 10), font=("Segoe UI", 9), background="#f9fafb", fieldbackground="#f9fafb")
         style.configure("Treeview.Heading", font=("Segoe UI Semibold", 9))
         style.configure("Horizontal.TProgressbar", troughcolor="#374151", background="#f59e0b")
 
     def _build_ui(self) -> None:
-        root = ttk.Frame(self, padding=24)
+        root = ttk.Frame(self, padding=16)
         root.pack(fill="both", expand=True)
 
-        ttk.Label(root, text="Kuvien WebP-pienennys", style="Title.TLabel").pack(anchor="w")
-        ttk.Label(
-            root,
-            text="Muunna suuri määrä kuvia tavoitekokoon turvallisesti – alkuperäiset kuvat säilyvät.",
-            style="Sub.TLabel",
-        ).pack(anchor="w", pady=(4, 18))
+        # Reserve the footer first. The list must never push the buttons out
+        # of the window, even when the available height becomes very small.
+        footer = ttk.Frame(root)
+        footer.pack(side="bottom", fill="x")
 
-        controls = ttk.Frame(root, style="Card.TFrame", padding=16)
-        controls.pack(fill="x")
+        self.progress = ttk.Progressbar(footer, mode="determinate")
+        self.progress.pack(fill="x", pady=(0, 6))
+        ttk.Label(footer, textvariable=self.status, style="Sub.TLabel", width=1).pack(fill="x")
+
+        actions = ttk.Frame(footer)
+        actions.pack(fill="x", pady=(10, 0))
+        actions.columnconfigure(1, weight=1)
+        remove_button = ttk.Button(actions, text="Poista valitut", command=self.remove_selected)
+        remove_button.grid(row=0, column=0, sticky="w")
+        self.cancel_button = ttk.Button(actions, text="Peruuta", command=self.cancel, state="disabled")
+        self.cancel_button.grid(row=0, column=2, padx=(8, 8))
+        self.convert_button = ttk.Button(actions, text="Muunna WebP-kuviksi", style="Accent.TButton", command=self.start)
+        self.convert_button.grid(row=0, column=3, sticky="e")
+
+        def reflow_actions(event: tk.Event) -> None:
+            required = (
+                remove_button.winfo_reqwidth() + self.cancel_button.winfo_reqwidth()
+                + self.convert_button.winfo_reqwidth() + 16
+            )
+            if event.width < required:
+                self.convert_button.grid(row=1, column=0, columnspan=4, sticky="ew", pady=(6, 0))
+            else:
+                self.convert_button.grid(row=0, column=3, columnspan=1, sticky="e", pady=0)
+
+        actions.bind("<Configure>", reflow_actions)
+
+        header = ttk.Frame(root)
+        header.pack(side="top", fill="x", pady=(0, 12))
+        title = ttk.Label(header, text="Kuvien WebP-pienennys", style="Title.TLabel")
+        title.pack(anchor="w")
+        subtitle = ttk.Label(
+            header,
+            text="Muunna kuvat tavoitekokoon – alkuperäiset kuvat säilyvät.",
+            style="Sub.TLabel",
+            wraplength=600,
+        )
+        subtitle.pack(anchor="w", fill="x", pady=(4, 0))
+        header.bind("<Configure>", lambda event: subtitle.configure(wraplength=max(1, event.width)))
+
+        controls = ttk.Frame(root, style="Card.TFrame", padding=12)
+        controls.pack(side="top", fill="x")
 
         top = ttk.Frame(controls, style="Card.TFrame")
         top.pack(fill="x")
@@ -190,49 +227,84 @@ class WebPApp(tk.Tk):
         ttk.Button(top, text="Valitse kansio", command=self.select_folder).pack(side="left", padx=8)
         ttk.Button(top, text="Tyhjennä lista", command=self.clear_files).pack(side="left")
 
-        ttk.Label(top, text="Tavoitekoko:", style="Card.TLabel").pack(side="left", padx=(28, 8))
-        ttk.Entry(top, width=8, textvariable=self.target_kb).pack(side="left")
-        ttk.Label(top, text="kt / kuva", style="Card.TLabel").pack(side="left", padx=(6, 0))
+        options = ttk.Frame(controls, style="Card.TFrame")
+        options.pack(fill="x", pady=(10, 0))
+        target = ttk.Frame(options, style="Card.TFrame")
+        target.grid(row=0, column=0, sticky="w")
+        ttk.Label(target, text="Tavoitekoko:", style="Card.TLabel").pack(side="left", padx=(0, 8))
+        ttk.Entry(target, width=6, textvariable=self.target_kb).pack(side="left")
+        ttk.Label(target, text="kt / kuva", style="Card.TLabel").pack(side="left", padx=(6, 0))
+        self.subfolder_check = ttk.Checkbutton(
+            options, text="Etsi kuvat myös alikansioista", variable=self.include_subfolders
+        )
+        self.subfolder_check.grid(row=0, column=1, sticky="w", padx=(16, 0))
+
+        def reflow_options(event: tk.Event) -> None:
+            if event.width < target.winfo_reqwidth() + self.subfolder_check.winfo_reqwidth() + 16:
+                self.subfolder_check.grid(row=1, column=0, columnspan=2, sticky="w", padx=0, pady=(6, 0))
+            else:
+                self.subfolder_check.grid(row=0, column=1, columnspan=1, sticky="w", padx=(16, 0), pady=0)
+
+        options.bind("<Configure>", reflow_options)
 
         output = ttk.Frame(controls, style="Card.TFrame")
-        output.pack(fill="x", pady=(14, 0))
-        ttk.Label(output, text="Tallennuskansio:", style="Card.TLabel").pack(side="left")
-        ttk.Entry(output, textvariable=self.output_folder).pack(side="left", fill="x", expand=True, padx=8)
-        ttk.Button(output, text="Selaa", command=self.choose_output).pack(side="left")
+        output.pack(fill="x", pady=(10, 0))
+        ttk.Label(output, text="Tallennuskansio:", style="Card.TLabel").grid(row=0, column=0, sticky="w")
+        ttk.Entry(output, width=10, textvariable=self.output_folder).grid(row=0, column=1, padx=8, sticky="ew")
+        output.columnconfigure(1, weight=1)
+        ttk.Button(output, text="Selaa", command=self.choose_output).grid(row=0, column=2, sticky="e")
 
-        self.subfolder_check = ttk.Checkbutton(
-            controls, text="Etsi kuvat myös alikansioista", variable=self.include_subfolders
-        )
-        self.subfolder_check.pack(anchor="w", pady=(12, 0))
-
+        # Only the central list grows/shrinks. Allow horizontal scrolling
+        # when columns cannot fit at the active DPI or window width.
         table_frame = ttk.Frame(root)
-        table_frame.pack(fill="both", expand=True, pady=(16, 10))
+        table_frame.pack(side="top", fill="both", expand=True, pady=(12, 8))
+        table_frame.rowconfigure(0, weight=1)
+        table_frame.columnconfigure(0, weight=1)
         columns = ("name", "format", "size", "result")
-        self.tree = ttk.Treeview(table_frame, columns=columns, show="headings", selectmode="extended")
+        self.tree = ttk.Treeview(table_frame, columns=columns, show="headings", selectmode="extended", height=5)
         self.tree.heading("name", text="Tiedosto")
         self.tree.heading("format", text="Muoto")
         self.tree.heading("size", text="Alkuperäinen koko")
         self.tree.heading("result", text="Tulos")
-        self.tree.column("name", width=390, anchor="w")
-        self.tree.column("format", width=75, anchor="center")
-        self.tree.column("size", width=125, anchor="e")
-        self.tree.column("result", width=210, anchor="w")
+        self.tree.column("name", width=290, minwidth=100, anchor="w")
+        self.tree.column("format", width=75, minwidth=55, anchor="center")
+        self.tree.column("size", width=145, minwidth=100, anchor="e")
+        self.tree.column("result", width=210, minwidth=120, anchor="w")
         scroll = ttk.Scrollbar(table_frame, orient="vertical", command=self.tree.yview)
-        self.tree.configure(yscrollcommand=scroll.set)
-        self.tree.pack(side="left", fill="both", expand=True)
-        scroll.pack(side="right", fill="y")
+        hscroll = ttk.Scrollbar(table_frame, orient="horizontal", command=self.tree.xview)
+        self.tree.configure(yscrollcommand=scroll.set, xscrollcommand=hscroll.set)
+        self.tree.grid(row=0, column=0, sticky="nsew")
+        scroll.grid(row=0, column=1, sticky="ns")
+        hscroll.grid(row=1, column=0, sticky="ew")
 
-        self.progress = ttk.Progressbar(root, mode="determinate")
-        self.progress.pack(fill="x", pady=(0, 6))
-        ttk.Label(root, textvariable=self.status, style="Sub.TLabel").pack(anchor="w")
+        self.update_idletasks()
+        # Prefer the usable desktop area, excluding the Windows taskbar.
+        work_width, work_height = self.winfo_screenwidth(), self.winfo_screenheight()
+        if os.name == "nt":
+            try:
+                from ctypes import wintypes
 
-        actions = ttk.Frame(root)
-        actions.pack(fill="x", pady=(14, 0))
-        self.convert_button = ttk.Button(actions, text="Muunna WebP-kuviksi", style="Accent.TButton", command=self.start)
-        self.convert_button.pack(side="right")
-        self.cancel_button = ttk.Button(actions, text="Peruuta", command=self.cancel, state="disabled")
-        self.cancel_button.pack(side="right", padx=8)
-        ttk.Button(actions, text="Poista valitut", command=self.remove_selected).pack(side="left")
+                area = wintypes.RECT()
+                if ctypes.windll.user32.SystemParametersInfoW(0x0030, 0, ctypes.byref(area), 0):
+                    work_width = area.right - area.left
+                    work_height = area.bottom - area.top
+            except (AttributeError, OSError):
+                pass
+
+        max_width = max(1, min(self.winfo_screenwidth(), work_width) - 32)
+        max_height = max(1, min(self.winfo_screenheight(), work_height) - 56)
+        min_width = max(
+            top.winfo_reqwidth() + 24, output.winfo_reqwidth() + 24,
+            target.winfo_reqwidth() + 24, self.subfolder_check.winfo_reqwidth() + 24,
+            remove_button.winfo_reqwidth() + self.cancel_button.winfo_reqwidth() + 16,
+            self.convert_button.winfo_reqwidth(), title.winfo_reqwidth(),
+        ) + 32
+        min_height = header.winfo_reqheight() + controls.winfo_reqheight() + footer.winfo_reqheight() + 100
+        min_width = min(min_width, max_width)
+        min_height = min(min_height, max_height)
+        self.minsize(min_width, min_height)
+        self.geometry(f"{min(max(940, min_width), max_width)}x{min(max(680, min_height), max_height)}")
+        self.deiconify()
 
     def _add_files(self, paths: list[Path]) -> None:
         existing = {str(path.resolve()).lower() for path in self.files}
