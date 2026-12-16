@@ -14,6 +14,12 @@ from tkinter import font as tkfont
 from PIL import Image, ImageOps
 
 try:
+    from tkinterdnd2 import DND_FILES, TkinterDnD
+except ImportError:
+    TkinterDnD = None
+    DND_FILES = "DND_Files"
+
+try:
     import pillow_heif
 
     pillow_heif.register_heif_opener()
@@ -23,6 +29,37 @@ except ImportError:
 
 APP_NAME = "Kuvien WebP-pienennys"
 SUPPORTED = {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp", ".heic", ".heif", ".avif"}
+
+
+def collect_dropped_images(paths: list[Path], include_subfolders: bool) -> list[Path]:
+    """Collect supported existing images from files and folders without duplicates."""
+    images: list[Path] = []
+    seen: set[str] = set()
+
+    def add(candidate: Path) -> None:
+        if candidate.suffix.lower() not in SUPPORTED:
+            return
+        try:
+            if not candidate.is_file():
+                return
+            key = os.path.normcase(str(candidate.resolve()))
+        except (OSError, RuntimeError):
+            return
+        if key not in seen:
+            seen.add(key)
+            images.append(candidate)
+
+    for path in paths:
+        try:
+            if path.is_dir():
+                entries = path.rglob("*") if include_subfolders else path.glob("*")
+                for entry in entries:
+                    add(entry)
+            else:
+                add(path)
+        except OSError:
+            continue
+    return images
 
 
 @dataclass
@@ -135,6 +172,13 @@ class WebPApp(tk.Tk):
             except tk.TclError:
                 pass  # An unavailable icon must not prevent startup.
         self.withdraw()  # Measure the layout before showing the window.
+        self.dnd_available = False
+        if TkinterDnD is not None:
+            try:
+                TkinterDnD.require(self)
+                self.dnd_available = True
+            except (RuntimeError, tk.TclError, OSError, AttributeError):
+                pass  # Keep manual file selection available if TkDnD fails to load.
         self.configure(bg="#111827")
 
         self.files: list[Path] = []
@@ -258,7 +302,7 @@ class WebPApp(tk.Tk):
         # when columns cannot fit at the active DPI or window width.
         table_frame = ttk.Frame(root)
         table_frame.pack(side="top", fill="both", expand=True, pady=(12, 8))
-        table_frame.rowconfigure(0, weight=1)
+        table_frame.rowconfigure(1, weight=1)
         table_frame.columnconfigure(0, weight=1)
         columns = ("name", "format", "size", "result")
         self.tree = ttk.Treeview(table_frame, columns=columns, show="headings", selectmode="extended", height=5)
@@ -273,9 +317,27 @@ class WebPApp(tk.Tk):
         scroll = ttk.Scrollbar(table_frame, orient="vertical", command=self.tree.yview)
         hscroll = ttk.Scrollbar(table_frame, orient="horizontal", command=self.tree.xview)
         self.tree.configure(yscrollcommand=scroll.set, xscrollcommand=hscroll.set)
-        self.tree.grid(row=0, column=0, sticky="nsew")
-        scroll.grid(row=0, column=1, sticky="ns")
-        hscroll.grid(row=1, column=0, sticky="ew")
+        drop_hint = ttk.Label(
+            table_frame,
+            text="Vedä ja pudota kuvia tai kansioita listalle"
+            if self.dnd_available else "Valitse kuvat tai kansio yläosan painikkeilla.",
+            style="Sub.TLabel",
+        )
+        drop_hint.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 6))
+        self.tree.grid(row=1, column=0, sticky="nsew")
+        scroll.grid(row=1, column=1, sticky="ns")
+        hscroll.grid(row=2, column=0, sticky="ew")
+
+        if self.dnd_available:
+            try:
+                for widget in (self.tree, drop_hint):
+                    widget.drop_target_register(DND_FILES)
+                    widget.dnd_bind("<<DropEnter>>", self._drop_action)
+                    widget.dnd_bind("<<DropPosition>>", self._drop_action)
+                    widget.dnd_bind("<<Drop>>", self._on_drop)
+            except (RuntimeError, tk.TclError, AttributeError):
+                self.dnd_available = False
+                drop_hint.configure(text="Vetäminen ei ole käytettävissä – käytä valintapainikkeita.")
 
         self.update_idletasks()
         # Prefer the usable desktop area, excluding the Windows taskbar.
@@ -305,6 +367,38 @@ class WebPApp(tk.Tk):
         self.minsize(min_width, min_height)
         self.geometry(f"{min(max(940, min_width), max_width)}x{min(max(680, min_height), max_height)}")
         self.deiconify()
+
+    def _drop_action(self, event: object) -> str:
+        # Never move the original files, or change the list during a conversion.
+        return "copy" if self.dnd_available and not self.convert_button.instate(["disabled"]) else "refuse_drop"
+
+    def _on_drop(self, event: object) -> str:
+        if self._drop_action(event) != "copy":
+            return "refuse_drop"
+        try:
+            paths = [Path(value) for value in self.tk.splitlist(event.data) if value]
+        except (tk.TclError, TypeError, ValueError):
+            self.status.set("Tiedostoja ei voitu lisätä. Käytä valintapainiketta.")
+            return "refuse_drop"
+
+        images = collect_dropped_images(paths, self.include_subfolders.get())
+        if not images:
+            self.status.set("Pudotus ei sisältänyt tuettuja kuvatiedostoja.")
+            return "refuse_drop"
+
+        previous_count = len(self.files)
+        has_output = bool(self.output_folder.get().strip())
+        self._add_files(images)
+        added = len(self.files) - previous_count
+
+        if added and not has_output and len(paths) == 1 and paths[0].is_dir():
+            self.output_folder.set(str(paths[0] / "WebP_pienennetty"))
+
+        if added:
+            self.status.set(f"{added} kuvaa lisätty. Yhteensä {len(self.files)} kuvaa valittu.")
+        else:
+            self.status.set("Pudotetut kuvat ovat jo käsittelylistalla.")
+        return "copy"
 
     def _add_files(self, paths: list[Path]) -> None:
         existing = {str(path.resolve()).lower() for path in self.files}

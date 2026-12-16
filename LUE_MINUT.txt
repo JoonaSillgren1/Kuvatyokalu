@@ -34,8 +34,13 @@ Säilytä EXE-tiedosto samassa kansiossa, jotta pikakuvakkeet toimivat.
 
 2. KUVIEN PIENENTÄMINEN
 
-1) Paina "Valitse kuvat", jos haluat valita yksittäisiä kuvatiedostoja,
-   tai "Valitse kansio", jos haluat käsitellä kokonaisen kuvakansion.
+1) Avaa Windowsin tiedostonhallinta. Vedä yksi tai useita kuvia
+   tai kansioita suoraan työkalun tiedostolistalle ja pudota ne.
+   Voit myös käyttää "Valitse kuvat"- tai "Valitse kansio" -painiketta.
+
+   Jo listalla olevia kuvia ei lisätä toista kertaa. Muut kuin tuetut
+   kuvatiedostot ohitetaan. Pudottaminen ei käynnistä muunnosta.
+   Odota käynnissä olevan muunnoksen päättymistä ennen uusien kuvien lisäämistä.
 
    Jos "Etsi kuvat myös alikansioista" on valittuna, kansiosta etsitään
    kuvia myös sen alikansioista. Poista valinta ennen kansion valitsemista,
@@ -104,6 +109,11 @@ Jos ohjelma ei käynnisty:
   sovelluksesta. Varmista, että sait tiedoston luotettavalta lähettäjältä.
   Älä poista tietoturvasuojauksia käytöstä.
 - Jos käynnistyminen estyy, ota yhteyttä työkalun lähettäjään.
+
+Jos vetäminen ja pudottaminen ei toimi:
+- Pudota tiedostot suoraan käsittelylistaan tai sen yläpuoliseen ohjetekstiin.
+- Käytä tarvittaessa "Valitse kuvat" -painiketta.
+- Käynnistä työkalu normaalisti, ei järjestelmänvalvojana.
 
 Jos kuva ei muunnu:
 - Tarkista, että alkuperäinen kuva avautuu normaalisti.

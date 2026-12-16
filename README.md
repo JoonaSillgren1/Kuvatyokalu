@@ -18,6 +18,7 @@ Pythonia, erillistä asennusta tai GitHub-tunnusta ei tarvita valmiin Windows-ve
 
 ## Ominaisuudet
 
+- Kuvien ja kansioiden vetäminen suoraan käsittelylistalle.
 - Yksittäisten kuvien tai kokonaisten kansioiden käsittely.
 - Valittava tavoitekoko 10–10 000 kt per kuva.
 - Automaattinen pakkauslaadun ja tarvittaessa pikselimittojen säätö.
@@ -29,7 +30,7 @@ Tavoitekoko ei ole ehdoton enimmäiskokotakuu. Tarkista muunnoksen lopputulos en
 
 ## Käyttö
 
-1. Valitse kuvat tai kansio.
+1. Vedä kuvat tai kansiot suoraan käsittelylistalle, tai käytä valintapainikkeita.
 2. Anna tavoitekoko kilotavuina (esimerkiksi 200 kt).
 3. Tarkista tallennuskansio.
 4. Valitse **Muunna WebP-kuviksi**.
@@ -38,6 +39,6 @@ Lisätietoja: [LUE_MINUT.txt](LUE_MINUT.txt).
 
 ## Kehittäjälle
 
-Sovellus on toteutettu Pythonilla ja Tkinterillä. Kuvankäsittely hyödyntää Pillow- ja pillow-heif-kirjastoja.
+Sovellus on toteutettu Pythonilla ja Tkinterillä. Kuvankäsittely hyödyntää Pillow- ja pillow-heif-kirjastoja. Vetämistä ja pudottamista varten käytetään tkinterdnd2-kirjastoa.
 
-Lähdekoodista käynnistäminen Windowsissa: asenna Python 3, suorita `ASENNA.bat` ja käynnistä `KAYNNISTA.bat`. GitHub Actionsin **Build Windows EXE** rakentaa ja paketoi itsenäisen Windows-version.
+Lähdekoodista käynnistäminen Windowsissa: asenna Python 3, suorita `ASENNA.bat` (myös päivitettäessä riippuvuuksia) ja käynnistä `KAYNNISTA.bat`. GitHub Actionsin **Build Windows EXE** rakentaa ja paketoi itsenäisen Windows-version.
