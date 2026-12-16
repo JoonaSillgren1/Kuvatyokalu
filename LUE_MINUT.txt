@@ -1,39 +1,101 @@
 KUVIEN WEBP-PIENENNYS – KÄYTTÖOHJE
 ====================================
+Windows-versio (Kuvatyokalu.exe)
 
-ENSIMMÄINEN KÄYTTÖKERTA
+MIKÄ TÄMÄ TYÖKALU ON?
 
-1. Pura ZIP-paketti haluamaasi paikkaan.
-2. Jos koneellasi ei ole Pythonia, lataa Python 3 osoitteesta:
-   https://www.python.org/downloads/windows/
-   Valitse asennuksessa "Add python.exe to PATH".
-3. Kaksoisnapsauta ASENNA.bat-tiedostoa.
-4. Kun asennus on valmis, käynnistä työkalu KAYNNISTA.bat-tiedostosta.
+Työkalu pienentää kuvatiedostojen kokoa ja muuntaa kuvat WebP-muotoon.
+Voit käsitellä yhden kuvan tai useita kuvia samalla kertaa. WebP sopii
+esimerkiksi verkkosivuille ja kuvien jakamiseen.
 
-Asennus tarvitsee internet-yhteyden vain tarvittavien ilmaisten
-kuvankäsittelykirjastojen lataamiseen. Varsinainen kuvien muuntaminen toimii
-sen jälkeen paikallisesti ilman internet-yhteyttä. Kuvia ei lähetetä mihinkään.
+1. KÄYNNISTÄMINEN
 
-KÄYTTÖ
+- Lataa saamasi ZIP-paketti tietokoneelle.
+- Napsauta ZIP-tiedostoa hiiren oikealla painikkeella ja valitse
+  "Pura kaikki". Valitse haluamasi kansio.
+- Avaa purettu kansio ja kaksoisnapsauta tiedostoa Kuvatyokalu.exe.
 
-1. Valitse yksittäisiä kuvia tai kokonainen kansio.
-2. Aseta tavoitekoko kilotavuina, esimerkiksi 200 kt.
-3. Tarkista tallennuskansio. Oletuksena luodaan WebP_pienennetty-kansio.
-4. Paina "Muunna WebP-kuviksi".
+Erillistä asennusta, Pythonia tai GitHub-tunnusta ei tarvita.
+Kuvien käsittely tapahtuu omalla tietokoneellasi ilman internetyhteyttä.
+Työkalu ei lähetä kuviasi verkkoon.
 
-Työkalu hakee automaattisesti parhaan mahdollisen kuvanlaadun, joka alittaa
-tavoitekoon. Jos laadun säätäminen ei riitä, myös kuvan pikselimittoja
-pienennetään asteittain. Alkuperäisiä kuvia ei muuteta tai poisteta.
+2. KUVIEN PIENENTÄMINEN
 
-TUETUT MUODOT
+1) Paina "Valitse kuvat", jos haluat valita yksittäisiä kuvatiedostoja,
+   tai "Valitse kansio", jos haluat käsitellä kokonaisen kuvakansion.
 
-JPG/JPEG, PNG, BMP, TIFF, WebP, HEIC/HEIF ja AVIF.
+   Jos "Etsi kuvat myös alikansioista" on valittuna, kansiosta etsitään
+   kuvia myös sen alikansioista. Poista valinta ennen kansion valitsemista,
+   jos haluat käsitellä vain valitun kansion kuvat.
 
-HUOMIOITAVAA
+2) Kirjoita "Tavoitekoko"-kenttään haluamasi tiedostokoko kilotavuina
+   (kt) per kuva. Oletusarvo on 200 kt. Sallittu arvo on kokonaisluku
+   väliltä 10–10 000 kt.
 
-- Animoidusta kuvasta muunnetaan ensimmäinen ruutu.
-- Läpinäkyvä PNG säilyttää läpinäkyvyyden WebP-kuvassa.
-- Kuvan metatietoja, kuten sijaintitietoja, ei kopioida lopputiedostoon.
-- Tavoitekoko on yläraja. Pienen tai yksinkertaisen kuvan lopullinen koko voi
-  olla selvästi asetettua arvoa pienempi.
+3) Tarkista "Tallennuskansio". Oletuksena luodaan WebP_pienennetty-kansio
+   alkuperäisten kuvien yhteyteen. Voit vaihtaa sijaintia painamalla
+   "Selaa".
 
+4) Paina "Muunna WebP-kuviksi" ja odota, kunnes käsittely on valmis.
+
+5) Lopuksi työkalu näyttää onnistuneet ja epäonnistuneet muunnokset
+   sekä tiedostokokojen muutoksen. Vastaa "Kyllä", jos haluat avata
+   tallennuskansion heti.
+
+Alkuperäisiä kuvia ei muuteta eikä poisteta. Uudet kuvat tallennetaan
+erillisinä .webp-tiedostoina. Jos samanniminen tiedosto on jo olemassa,
+työkalu lisää uuden tiedoston nimeen numeron.
+
+3. MINKÄ TAVOITEKOON VALITSEN?
+
+Esimerkkejä lähtökohdaksi:
+
+- 50–100 kt: pienet kuvat ja pikkukuvat.
+- 150–250 kt: tavalliset verkkosivujen kuvat.
+- 300–500 kt: suuremmat verkkosivukuvat, joissa yksityiskohdat ovat tärkeitä.
+- 500–1000 kt: kuvat, joissa haluat säilyttää enemmän yksityiskohtia.
+
+Tarkista aina lopputuloksen kuvanlaatu ja valitse tarvittaessa suurempi
+tavoitekoko. Työkalu pyrkii saavuttamaan tavoitekoon säätämällä kuvan
+pakkauslaatua ja tarvittaessa pienentämällä pikselimittoja. Lopputiedosto
+voi olla tavoitetta pienempi tai poikkeustapauksissa suurempi.
+Tavoitekoko ei siis ole ehdoton takuu tiedoston enimmäiskoosta.
+
+4. TUETUT KUVAMUODOT
+
+JPG/JPEG, PNG, BMP, TIF/TIFF, WebP, HEIC/HEIF ja AVIF.
+Kaikki onnistuneesti käsitellyt kuvat tallennetaan WebP-muotoon.
+
+- Läpinäkyvyys säilyy sitä tukevissa kuvissa.
+- Animoidusta, tuetussa muodossa olevasta kuvasta muunnetaan vain
+  ensimmäinen ruutu.
+- Kuvan metatietoja, kuten GPS-sijaintia, ei kopioida lopputiedostoon.
+
+5. MUUT TOIMINNOT
+
+- "Poista valitut": poistaa valitsemasi kuvat käsittelylistalta,
+  ei tietokoneelta.
+- "Tyhjennä lista": tyhjentää käsittelylistan ja tallennuskansion kentän.
+- "Peruuta": keskeyttää työn nykyisen kuvan käsittelyn jälkeen.
+  Jo tallennetut kuvat jäävät tallennuskansioon.
+
+Muuta käsittelylistaa ja asetuksia vasta, kun käynnissä oleva muunnos
+on päättynyt.
+
+6. ONGELMATILANTEET
+
+Jos ohjelma ei käynnisty:
+- Tarkista, että ZIP-paketti on purettu ennen EXE-tiedoston käynnistämistä.
+- Käynnistyminen voi kestää hetken.
+- Windows saattaa varoittaa tuntemattomasta tai allekirjoittamattomasta
+  sovelluksesta. Varmista, että sait tiedoston luotettavalta lähettäjältä.
+  Älä poista tietoturvasuojauksia käytöstä.
+- Jos käynnistyminen estyy, ota yhteyttä työkalun lähettäjään.
+
+Jos kuva ei muunnu:
+- Tarkista, että alkuperäinen kuva avautuu normaalisti.
+- Varmista, että tallennuskansioon on kirjoitusoikeus.
+- Tarkista sovelluksen "Tulos"-sarakkeessa näkyvä virheilmoitus.
+- Jos ongelma jatkuu, lähetä virheilmoitus työkalun lähettäjälle.
+
+Hyviä kuvamuunnoksia!
